@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MacBook → Windows Keyboard</title>
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --panel: #151923;
+      --panel-2: #1c2230;
+      --border: #2a3142;
+      --text: #eef1f7;
+      --muted: #8b95ad;
+      --accent: #4f8cff;
+      --accent-glow: rgba(79, 140, 255, 0.25);
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    .container {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 16px 20px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .title-group h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .title-group p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+    .badge.connected {
+      background: rgba(34, 197, 94, 0.14);
+      color: var(--green);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .setup-banner {
+      padding: 14px 18px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .setup-banner code {
+      background: var(--bg);
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      color: #93c5fd;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      user-select: all;
+    }
+    .btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+    }
+    .btn:hover { background: #262e42; border-color: #3d4863; }
+    .btn:active { transform: scale(0.97); }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn.primary:hover { background: #3b7bf7; }
+    .btn.danger {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .capture-pad {
+      position: relative;
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 24px;
+      text-align: center;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+      user-select: none;
+    }
+    .capture-pad:focus, .capture-pad.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-glow);
+      background: #131926;
+    }
+    .capture-pad h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      font-weight: 600;
+    }
+    .capture-pad .hint {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0 0 20px;
+    }
+    .active-keys {
+      min-height: 44px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .keycap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 40px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 3px 0 #2659bf;
+    }
+    .keycap.idle {
+      background: var(--panel-2);
+      color: var(--muted);
+      box-shadow: none;
+      border: 1px dashed var(--border);
+      font-weight: 400;
+    }
+    .recent-log {
+      margin-top: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      min-height: 18px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .card-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0 0 12px;
+      font-weight: 600;
+    }
+    .shortcuts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: center;
+      font-size: 13px;
+    }
+    .toggles label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .toggles input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+    }
+
+    .paste-row {
+      display: flex;
+      gap: 10px;
+    }
+    .paste-row textarea {
+      flex: 1;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      resize: vertical;
+      min-height: 44px;
+      max-height: 140px;
+      outline: none;
+    }
+    .paste-row textarea:focus {
+      border-color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>MacBook → Windows Keyboard</h1>
+        <p>Zero-install native Windows keystroke bridge over local Wi-Fi</p>
+      </div>
+      <div id="statusBadge" class="badge">
+        <span class="dot"></span>
+        <span id="statusText">Waiting for Windows...</span>
+      </div>
+    </header>
+
+    <div class="setup-banner">
+      <div>
+        <strong>On your Windows laptop</strong>, open this URL in Edge/Chrome:
+        <code id="winUrl">Loading...</code>
+      </div>
+      <button class="btn" id="copyUrlBtn">Copy URL</button>
+    </div>
+
+    <div id="capturePad" class="capture-pad" tabindex="0">
+      <h2 id="padTitle">Click here &amp; start typing</h2>
+      <p class="hint" id="padHint">Every key you press here goes straight to your Windows laptop in real time.</p>
+      <div id="activeKeys" class="active-keys">
+        <span class="keycap idle">Waiting for focus...</span>
+      </div>
+      <div id="recentLog" class="recent-log"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Options</div>
+      <div class="toggles">
+        <label>
+          <input type="checkbox" id="cmdToCtrl" checked />
+          Map <strong>⌘ Command</strong> → Windows <strong>Ctrl</strong> (for Copy/Paste/Undo)
+        </label>
+        <label>
+          <input type="checkbox" id="showRecent" checked />
+          Show keystroke log
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Quick Windows Shortcuts (for keys macOS intercepts)</div>
+      <div class="shortcuts">
+        <button class="btn" data-combo="91">⊞ Win</button>
+        <button class="btn" data-combo="18,9">Alt + Tab</button>
+        <button class="btn" data-combo="17,87">Ctrl + W</button>
+        <button class="btn" data-combo="17,84">Ctrl + T</button>
+        <button class="btn" data-combo="17,78">Ctrl + N</button>
+        <button class="btn" data-combo="18,115">Alt + F4</button>
+        <button class="btn" data-combo="17,16,27">Task Mgr</button>
+        <button class="btn" data-combo="91,68">Win + D</button>
+        <button class="btn" data-combo="91,69">Win + E</button>
+        <button class="btn" data-combo="44">PrtSc</button>
+        <button class="btn danger" id="releaseBtn">Release Stuck Keys</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Send Text / Paste Clipboard to Windows</div>
+      <div class="paste-row">
+        <textarea id="pasteInput" placeholder="Paste text or passwords here, then click Type on Windows..."></textarea>
+        <button class="btn primary" id="sendTextBtn">Type on Windows</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Map browser KeyboardEvent.code -> [Win32 VK code, isExtended]
+    const CODE_TO_VK = {
+      KeyA: [0x41, 0], KeyB: [0x42, 0], KeyC: [0x43, 0], KeyD: [0x44, 0], KeyE: [0x45, 0],
+      KeyF: [0x46, 0], KeyG: [0x47, 0], KeyH: [0x48, 0], KeyI: [0x49, 0], KeyJ: [0x4A, 0],
+      KeyK: [0x4B, 0], KeyL: [0x4C, 0], KeyM: [0x4D, 0], KeyN: [0x4E, 0], KeyO: [0x4F, 0],
+      KeyP: [0x50, 0], KeyQ: [0x51, 0], KeyR: [0x52, 0], KeyS: [0x53, 0], KeyT: [0x54, 0],
+      KeyU: [0x55, 0], KeyV: [0x56, 0], KeyW: [0x57, 0], KeyX: [0x58, 0], KeyY: [0x59, 0],
+      KeyZ: [0x5A, 0],
+
+      Digit0: [0x30, 0], Digit1: [0x31, 0], Digit2: [0x32, 0], Digit3: [0x33, 0], Digit4: [0x34, 0],
+      Digit5: [0x35, 0], Digit6: [0x36, 0], Digit7: [0x37, 0], Digit8: [0x38, 0], Digit9: [0x39, 0],
+
+      Minus: [0xBD, 0], Equal: [0xBB, 0], BracketLeft: [0xDB, 0], BracketRight: [0xDD, 0],
+      Backslash: [0xDC, 0], Semicolon: [0xBA, 0], Quote: [0xDE, 0], Backquote: [0xC0, 0],
+      Comma: [0xBC, 0], Period: [0xBE, 0], Slash: [0xBF, 0],
+
+      Backspace: [0x08, 0], Tab: [0x09, 0], Enter: [0x0D, 0], Escape: [0x1B, 0], Space: [0x20, 0],
+      CapsLock: [0x14, 0],
+      Insert: [0x2D, 1], Delete: [0x2E, 1], Home: [0x24, 1], End: [0x23, 1],
+      PageUp: [0x21, 1], PageDown: [0x22, 1],
+      ArrowLeft: [0x25, 1], ArrowUp: [0x26, 1], ArrowRight: [0x27, 1], ArrowDown: [0x28, 1],
+
+      ShiftLeft: [0xA0, 0], ShiftRight: [0xA1, 0],
+      ControlLeft: [0xA2, 0], ControlRight: [0xA3, 1],
+      AltLeft: [0xA4, 0], AltRight: [0xA5, 1],
+      MetaLeft: [0x5B, 1], MetaRight: [0x5C, 1],
+
+      F1: [0x70, 0], F2: [0x71, 0], F3: [0x72, 0], F4: [0x73, 0], F5: [0x74, 0], F6: [0x75, 0],
+      F7: [0x76, 0], F8: [0x77, 0], F9: [0x78, 0], F10: [0x79, 0], F11: [0x7A, 0], F12: [0x7B, 0],
+
+      Numpad0: [0x60, 0], Numpad1: [0x61, 0], Numpad2: [0x62, 0], Numpad3: [0x63, 0], Numpad4: [0x64, 0],
+      Numpad5: [0x65, 0], Numpad6: [0x66, 0], Numpad7: [0x67, 0], Numpad8: [0x68, 0], Numpad9: [0x69, 0],
+      NumpadMultiply: [0x6A, 0], NumpadAdd: [0x6B, 0], NumpadSubtract: [0x6D, 0],
+      NumpadDecimal: [0x6E, 0], NumpadDivide: [0x6F, 1], NumpadEnter: [0x0D, 1],
+    };
+
+    const statusBadge = document.getElementById('statusBadge');
+    const statusText = document.getElementById('statusText');
+    const winUrlEl = document.getElementById('winUrl');
+    const copyUrlBtn = document.getElementById('copyUrlBtn');
+    const capturePad = document.getElementById('capturePad');
+    const padTitle = document.getElementById('padTitle');
+    const activeKeysEl = document.getElementById('activeKeys');
+    const recentLogEl = document.getElementById('recentLog');
+    const cmdToCtrlEl = document.getElementById('cmdToCtrl');
+    const showRecentEl = document.getElementById('showRecent');
+    const pasteInput = document.getElementById('pasteInput');
+    const sendTextBtn = document.getElementById('sendTextBtn');
+    const releaseBtn = document.getElementById('releaseBtn');
+
+    let ws = null;
+    let pairToken = '';
+    const pressedKeys = new Map();
+    const recentHistory = [];
+
+    async function loadInfo() {
+      try {
+        const res = await fetch('/api/info');
+        const info = await res.json();
+        pairToken = info.token || '';
+        const url = `http://${info.primaryIp}:${info.port}/windows?token=${encodeURIComponent(pairToken)}`;
+        winUrlEl.textContent = url;
+        updateStatus(info.windowsConnected, info.windowsHosts);
+      } catch {
+        winUrlEl.textContent = `http://${location.host}/windows`;
+      }
+      connectWs();
+    }
+
+    function updateStatus(connected, hosts = []) {
+      if (connected) {
+        statusBadge.classList.add('connected');
+        const label = hosts.length ? `Connected: ${hosts.join(', ')}` : 'Windows Connected';
+        statusText.textContent = label;
+      } else {
+        statusBadge.classList.remove('connected');
+        statusText.textContent = 'Waiting for Windows...';
+      }
+    }
+
+    function connectWs() {
+      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const qs = pairToken ? `role=mac&token=${encodeURIComponent(pairToken)}` : 'role=mac';
+      ws = new WebSocket(`${proto}//${location.host}/ws?${qs}`);
+      ws.onmessage = (ev) => {
+        try {
+          const data = JSON.parse(ev.data);
+          if (data.type === 'status') {
+            updateStatus(data.windowsConnected, data.windowsHosts || []);
+          }
+        } catch {}
+      };
+      ws.onclose = () => {
+        setTimeout(connectWs, 1500);
+      };
+    }
+
+    function sendCmd(cmd) {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(cmd);
+      }
+    }
+
+    function resolveMapping(code) {
+      if (cmdToCtrlEl.checked && (code === 'MetaLeft' || code === 'MetaRight')) {
+        return code === 'MetaLeft' ? [0xA2, 0] : [0xA3, 1];
+      }
+      return CODE_TO_VK[code] || null;
+    }
+
+    function renderActiveKeys() {
+      if (document.activeElement !== capturePad) {
+        activeKeysEl.innerHTML = '<span class="keycap idle">Click pad above to type on Windows</span>';
+        padTitle.textContent = 'Click here & start typing';
+        return;
+      }
+      padTitle.textContent = 'LIVE — Typing on Windows';
+      if (pressedKeys.size === 0) {
+        activeKeysEl.innerHTML = '<span class="keycap idle">Ready — press any key</span>';
+        return;
+      }
+      activeKeysEl.innerHTML = '';
+      for (const label of pressedKeys.values()) {
+        const span = document.createElement('span');
+        span.className = 'keycap';
+        span.textContent = label;
+        activeKeysEl.appendChild(span);
+      }
+    }
+
+    function pushRecent(label) {
+      if (!showRecentEl.checked) {
+        recentLogEl.textContent = '';
+        return;
+      }
+      recentHistory.push(label);
+      if (recentHistory.length > 24) recentHistory.shift();
+      recentLogEl.textContent = 'Recent: ' + recentHistory.join('  ');
+    }
+
+    capturePad.addEventListener('focus', () => {
+      capturePad.classList.add('active');
+      renderActiveKeys();
+    });
+
+    capturePad.addEventListener('blur', () => {
+      capturePad.classList.remove('active');
+      pressedKeys.clear();
+      sendCmd('R');
+      renderActiveKeys();
+    });
+
+    window.addEventListener('blur', () => {
+      pressedKeys.clear();
+      sendCmd('R');
+      renderActiveKeys();
+    });
+
+    capturePad.addEventListener('keydown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const mapped = resolveMapping(e.code);
+      if (!mapped) return;
+
+      const [vk, ext] = mapped;
+      sendCmd(`D|${vk}|${ext}`);
+
+      const label = e.key === ' ' ? 'Space' : e.key.length === 1 ? e.key.toUpperCase() : e.key;
+      pressedKeys.set(e.code, label);
+      if (!e.repeat) pushRecent(label);
+      renderActiveKeys();
+    });
+
+    capturePad.addEventListener('keyup', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const mapped = resolveMapping(e.code);
+      if (!mapped) return;
+
+      const [vk, ext] = mapped;
+      sendCmd(`U|${vk}|${ext}`);
+
+      pressedKeys.delete(e.code);
+      renderActiveKeys();
+    });
+
+    document.querySelectorAll('[data-combo]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sendCmd(`C|${btn.dataset.combo}`);
+        pushRecent(btn.textContent.trim());
+        capturePad.focus();
+      });
+    });
+
+    releaseBtn.addEventListener('click', () => {
+      pressedKeys.clear();
+      sendCmd('R');
+      pushRecent('[Released Modifiers]');
+      capturePad.focus();
+    });
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (const b of bytes) bin += String.fromCharCode(b);
+      return btoa(bin);
+    }
+
+    sendTextBtn.addEventListener('click', () => {
+      const text = pasteInput.value;
+      if (!text) return;
+      sendCmd(`T|${utf8ToBase64(text)}`);
+      pasteInput.value = '';
+      pushRecent(`[Sent ${text.length} chars]`);
+      capturePad.focus();
+    });
+
+    copyUrlBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(winUrlEl.textContent);
+        copyUrlBtn.textContent = 'Copied!';
+        setTimeout(() => (copyUrlBtn.textContent = 'Copy URL'), 1500);
+      } catch {}
+    });
+
+    showRecentEl.addEventListener('change', () => {
+      if (!showRecentEl.checked) recentLogEl.textContent = '';
+    });
+
+    loadInfo();
+    capturePad.focus();
+  </script>
+</body>
+</html>

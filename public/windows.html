@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Windows Receiver — MacBook Keyboard</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0d0f14;
+      color: #eef1f7;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 580px;
+      background: #151923;
+      border: 1px solid #2a3142;
+      border-radius: 18px;
+      padding: 32px;
+      text-align: center;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 24px;
+    }
+    p {
+      color: #9aa4bc;
+      font-size: 15px;
+      line-height: 1.5;
+      margin: 0 0 22px;
+    }
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .download-btn {
+      display: inline-block;
+      width: 100%;
+      box-sizing: border-box;
+      background: #4f8cff;
+      color: #fff;
+      text-decoration: none;
+      font-size: 16px;
+      font-weight: 600;
+      padding: 16px 22px;
+      border-radius: 12px;
+      transition: background 0.15s;
+    }
+    .download-btn:hover { background: #3b7bf7; }
+    .download-btn.secondary {
+      background: #1c2230;
+      border: 1px solid #35405a;
+      color: #dbe6ff;
+    }
+    .download-btn.secondary:hover { background: #262e42; }
+    .steps {
+      text-align: left;
+      margin-top: 24px;
+      padding: 18px 20px;
+      background: #0d0f14;
+      border: 1px solid #2a3142;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    .steps ol { margin: 8px 0 0; padding-left: 20px; }
+    .note {
+      margin-top: 16px;
+      text-align: left;
+      font-size: 13px;
+      color: #8b95ad;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Connect Your MacBook Keyboard</h1>
+    <p>Choose either self-contained script below. Your session pairing token is embedded automatically.</p>
+
+    <div class="btn-stack">
+      <a class="download-btn" id="psDownload" href="/download/MacKeyboardReceiver.ps1">
+        Download MacKeyboardReceiver.ps1 (Built-in PowerShell)
+      </a>
+      <a class="download-btn secondary" id="pyDownload" href="/download/mac_keyboard_receiver.py">
+        Download mac_keyboard_receiver.py (If Python 3 is installed)
+      </a>
+    </div>
+
+    <div class="steps">
+      <strong>How to Run (Touchpad Only):</strong>
+      <ol>
+        <li><strong>PowerShell (.ps1):</strong> Right-click the downloaded file → <strong>Run with PowerShell</strong>.</li>
+        <li><strong>Python (.py):</strong> Double-click <strong>mac_keyboard_receiver.py</strong> (zero pip packages needed).</li>
+        <li>Keep the window open (you can minimize it) and start typing on your MacBook!</li>
+      </ol>
+    </div>
+
+    <div class="note">
+      <strong>Using Avast or another AV?</strong> Instead of disabling antivirus, add a single exception for the downloaded file in your AV settings.
+    </div>
+  </div>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const token = params.get('token');
+    if (token) {
+      const q = '?token=' + encodeURIComponent(token);
+      document.getElementById('psDownload').href = '/download/MacKeyboardReceiver.ps1' + q;
+      document.getElementById('pyDownload').href = '/download/mac_keyboard_receiver.py' + q;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "name": "mac-to-win-keyboard",
+  "version": "1.0.0",
+  "description": "Use your MacBook's built-in keyboard as a low-latency wireless external keyboard for Windows over local Wi-Fi — zero dependencies, zero Windows install.",
+  "type": "module",
+  "main": "src/server.mjs",
+  "bin": {
+    "mac-to-win-keyboard": "./bin/mac-to-win-keyboard.mjs"
+  },
+  "scripts": {
+    "start": "node ./bin/mac-to-win-keyboard.mjs --open",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "keyboard",
+    "kvm",
+    "macos",
+    "windows",
+    "websocket",
+    "remote-keyboard",
+    "sendinput"
+  ],
+  "author": "Barath Kishan",
+  "license": "MIT"
+}
